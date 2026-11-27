@@ -1,114 +1,65 @@
-import { motion } from 'framer-motion'
-import FadeIn from './FadeIn.jsx'
+import { useEffect, useRef } from 'react'
+import { gsap, ScrollTrigger } from '../gsapSetup.js'
+import SectionHead from './SectionHead.jsx'
+import SpotlightCard from './SpotlightCard.jsx'
 import { SkillIcon } from '../skillIcons.jsx'
-
-const skillGroups = [
-  {
-    title: 'Front-End Development',
-    icon: '⌘',
-    items: [
-      ['HTML5', 'HTML', 'html5'],
-      ['CSS3', 'CSS', 'css3'],
-      ['JavaScript (ES6+)', 'JS', 'javascript'],
-      ['React.js', 'React', 'react'],
-      ['Tailwind CSS', 'TW', 'tailwind'],
-      ['Bootstrap', 'BS', 'bootstrap'],
-    ],
-  },
-  {
-    title: 'Back-End Development',
-    icon: '⌁',
-    items: [
-      ['Node.js', 'Node', 'nodejs'],
-      ['PHP', 'PHP', 'php'],
-    ],
-  },
-  {
-    title: 'Tools & Practices',
-    icon: '⚙',
-    items: [
-      ['Git / GitHub', 'Git', 'git'],
-      ['VS Code', 'VS'],
-      ['Canva', 'Canva'],
-      ['Figma', 'Fig', 'figma'],
-      ['Responsive Design', 'RWD'],
-      ['WordPress', 'WP', 'wordpress'],
-      ['Vercel', 'V', 'vercel'],
-    ],
-  },
-  {
-    title: 'AI Tools & Technologies',
-    icon: '✦',
-    items: [
-      ['ChatGPT', 'AI'],
-      ['Claude', 'CL', 'claude'],
-      ['Gemini', 'GE', 'gemini'],
-      ['GitHub Copilot', 'CP', 'copilot'],
-      ['Cursor', 'CU', 'cursor'],
-    ],
-  },
-  {
-    title: 'Other Skills',
-    icon: '◈',
-    items: [
-      ['Basic SEO', 'SEO'],
-      ['Social Media Management', 'SM'],
-      ['Content Management', 'CMS'],
-      ['Content Creation', 'CC'],
-      ['Cross-Browser Testing', 'QA'],
-      ['Debugging & Troubleshooting', 'DB'],
-    ],
-  },
-  {
-    title: 'Soft Skills',
-    icon: '◎',
-    items: [
-      ['Problem-solving', 'PS'],
-      ['Teamwork', 'TW'],
-      ['Communication', 'COM'],
-      ['Adaptability', 'AD'],
-    ],
-  },
-]
+import { skillGroups } from '../data/content.js'
 
 export default function Skills() {
+  const rootRef = useRef(null)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const ctx = gsap.context(() => {
+      gsap.set('.skill-group', { y: 60, opacity: 0 })
+      ScrollTrigger.batch('.skill-group', {
+        start: 'top 88%',
+        once: true,
+        onEnter: (batch) => {
+          gsap.to(batch, { y: 0, opacity: 1, duration: 0.9, stagger: 0.1, ease: 'power3.out' })
+          batch.forEach((group, i) => {
+            gsap.from(group.querySelectorAll('.skill-tile'), {
+              scale: 0.6,
+              opacity: 0,
+              duration: 0.5,
+              stagger: 0.04,
+              delay: 0.25 + i * 0.1,
+              ease: 'back.out(2)',
+            })
+          })
+        },
+      })
+    }, rootRef)
+    return () => ctx.revert()
+  }, [])
+
   return (
-    <section id="skills" className="skills-section">
-      <div className="glow-blob glow-a"></div>
-      <div className="glow-blob glow-b"></div>
+    <section id="skills" className="section" ref={rootRef}>
+      <div className="wrap">
+        <SectionHead index="05" kicker="Toolbox" title="Skills & tools.">
+          <p>The languages, frameworks, and tools I use to take a project from design to deployment.</p>
+        </SectionHead>
 
-      <FadeIn className="sec-head">
-        <h2>Skills & Experience</h2>
-        <span className="idx mono">02 / 07</span>
-      </FadeIn>
-
-      <div className="skills-groups">
-        {skillGroups.map((group, groupIndex) => (
-          <FadeIn key={group.title} className="skill-group" delay={groupIndex * 0.04}>
-            <div className="skill-group-head">
-              <span className="skill-group-icon" aria-hidden="true">{group.icon}</span>
-              <h3>{group.title}</h3>
-            </div>
-
-            <div className="skill-tiles">
-              {group.items.map(([name, mark, iconSlug], index) => (
-                <motion.div
-                  key={name}
-                  className={`skill-tile skill-tile-${(index % 4) + 1}`}
-                  whileHover={{ y: -4, scale: 1.015 }}
-                  transition={{ type: 'spring', stiffness: 350, damping: 24 }}
-                  aria-label={`${name} skill`}
-                >
-                  <span className="skill-tile-glow" aria-hidden="true"></span>
-                  <span className="skill-mark" aria-hidden="true">
-                    {iconSlug ? <SkillIcon slug={iconSlug} className="skill-icon" /> : mark}
-                  </span>
-                  <span className="skill-name">{name}</span>
-                </motion.div>
-              ))}
-            </div>
-          </FadeIn>
-        ))}
+        <div className="skills-grid">
+          {skillGroups.map((group, gi) => (
+            <SpotlightCard key={group.title} className={`skill-group sg-${gi + 1}`}>
+              <div className="skill-group-head">
+                <h3>{group.title}</h3>
+                <span className="mono">{String(group.items.length).padStart(2, '0')}</span>
+              </div>
+              <ul className="skill-tiles">
+                {group.items.map(([name, mark, slug]) => (
+                  <li key={name} className="skill-tile">
+                    <span className="skill-mark" aria-hidden="true">
+                      {slug ? <SkillIcon slug={slug} className="skill-svg" /> : mark}
+                    </span>
+                    <span className="skill-name">{name}</span>
+                  </li>
+                ))}
+              </ul>
+            </SpotlightCard>
+          ))}
+        </div>
       </div>
     </section>
   )

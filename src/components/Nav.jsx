@@ -1,109 +1,126 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import ThemeToggle from './ThemeToggle.jsx'
-
-const links = [
-  { id: 'about', num: '01', label: 'About' },
-  { id: 'skills', num: '02', label: 'Skills' },
-  { id: 'experience', num: '03', label: 'Experience' },
-  { id: 'capstone', num: '04', label: 'Featured' },
-  { id: 'education', num: '05', label: 'Education' },
-  { id: 'certifications', num: '06', label: 'Certs' },
-  { id: 'contact', num: '07', label: 'Contact' },
-]
+import Icon from './Icons.jsx'
+import { navLinks, profile } from '../data/content.js'
 
 export default function Nav() {
+  const [active, setActive] = useState('')
   const [scrolled, setScrolled] = useState(false)
-  const [active, setActive] = useState('about')
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [hidden, setHidden] = useState(false)
+  const [open, setOpen] = useState(false)
+  const progressRef = useRef(null)
+  const lastY = useRef(0)
 
+  // Scroll: shadow, hide-on-scroll-down, and the progress bar.
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 40)
-
-      let current = links[0].id
-      for (const link of links) {
-        const el = document.getElementById(link.id)
-        if (el && el.getBoundingClientRect().top <= 140) {
-          current = link.id
-        }
-      }
-      setActive(current)
+      const y = window.scrollY
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      setScrolled(y > 30)
+      setHidden(y > 500 && y > lastY.current + 4)
+      if (y < lastY.current - 4) setHidden(false)
+      lastY.current = y
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${max > 0 ? y / max : 0})`
     }
-    window.addEventListener('scroll', onScroll)
+    window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const handleLinkClick = () => setMenuOpen(false)
+  // Highlight the link of the section in the middle of the screen.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id)
+        })
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    )
+    navLinks.forEach(({ id }) => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
+    return () => observer.disconnect()
+  }, [])
+
+  // Lock page scroll while the mobile menu is open; close it with Escape.
+  useEffect(() => {
+    document.documentElement.classList.toggle('menu-open', open)
+    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
 
   return (
-    <nav className={scrolled ? 'scrolled' : ''} aria-label="Main navigation">
-      <div className="nav-mark" aria-label="Matthew Fajardo">
-        MATTHEW FAJARDO
-      </div>
+    <header className={`nav ${scrolled ? 'is-scrolled' : ''} ${hidden && !open ? 'is-hidden' : ''} ${open ? 'is-open' : ''}`}>
+      <a href="#top" className="nav-logo" aria-label="Matthew Fajardo, back to top">
+        <img src="/mf-logo.svg" alt="" width="34" height="34" />
+        <span>Matthew<b>.</b></span>
+      </a>
 
-      <div className="nav-links">
-        {links.map((link) => (
-          <a
-            key={link.id}
-            href={`#${link.id}`}
-            className={active === link.id ? 'active' : ''}
-            aria-current={active === link.id ? 'page' : undefined}
-          >
-            <span>{link.num}</span> {link.label}
+      <nav className="nav-pill" aria-label="Main navigation">
+        {navLinks.map((link) => (
+          <a key={link.id} href={`#${link.id}`} className={active === link.id ? 'is-active' : ''} aria-current={active === link.id ? 'true' : undefined}>
             {active === link.id && (
-              <motion.span
-                className="nav-underline"
-                layoutId="nav-underline"
-                transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-              />
+              <motion.span className="nav-pill-bg" layoutId="nav-pill" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />
             )}
+            <span className="nav-pill-text">{link.label}</span>
           </a>
         ))}
-      </div>
+      </nav>
 
       <div className="nav-actions">
         <ThemeToggle />
+        <a href="#contact" className="btn btn-primary btn-sm nav-cta">Let's talk</a>
+        <button
+          type="button"
+          className={`icon-btn burger ${open ? 'is-open' : ''}`}
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span /><span />
+        </button>
       </div>
 
-      <button
-        className="hamburger"
-        aria-label="Toggle menu"
-        aria-expanded={menuOpen}
-        onClick={() => setMenuOpen((v) => !v)}
-      >
-        <span className={menuOpen ? 'open' : ''}></span>
-        <span className={menuOpen ? 'open' : ''}></span>
-        <span className={menuOpen ? 'open' : ''}></span>
-      </button>
+      <div className="nav-progress" aria-hidden="true"><span ref={progressRef} /></div>
 
       <AnimatePresence>
-        {menuOpen && (
+        {open && (
           <motion.div
             className="mobile-menu"
-            aria-label="Mobile navigation"
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 300, damping: 32 }}
+            initial={{ clipPath: 'circle(0% at calc(100% - 40px) 36px)' }}
+            animate={{ clipPath: 'circle(150% at calc(100% - 40px) 36px)' }}
+            exit={{ clipPath: 'circle(0% at calc(100% - 40px) 36px)' }}
+            transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
           >
-            {links.map((link, i) => (
-              <motion.a
-                key={link.id}
-                href={`#${link.id}`}
-                onClick={handleLinkClick}
-                initial={{ opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.08 + i * 0.05 }}
-                className={active === link.id ? 'active' : ''}
-              >
-                <span className="mono">{link.num}</span> {link.label}
-              </motion.a>
-            ))}
+            <nav aria-label="Mobile navigation">
+              {navLinks.map((link, i) => (
+                <motion.a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  onClick={() => setOpen(false)}
+                  initial={{ y: 40, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.2 + i * 0.05, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <span className="mono">0{i + 1}</span>
+                  {link.label}
+                </motion.a>
+              ))}
+            </nav>
+            <motion.div className="mobile-menu-foot" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55 }}>
+              <a href={`mailto:${profile.email}`}><Icon name="mail" size={16} /> {profile.email}</a>
+              <div>
+                <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </header>
   )
 }

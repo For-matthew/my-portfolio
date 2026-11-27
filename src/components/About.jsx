@@ -1,63 +1,91 @@
 import { useEffect, useRef } from 'react'
-import FadeIn from './FadeIn.jsx'
-import { gsap, ScrollTrigger } from '../gsapSetup.js'
+import { gsap } from '../gsapSetup.js'
+import SectionHead from './SectionHead.jsx'
+import Reveal from './Reveal.jsx'
+
+const statement =
+  'I turn ideas into fast, accessible websites and web apps: designing the interface, writing the code, and wiring up the backend that powers it.'
+
+const facts = [
+  ['Role', 'Web Developer'],
+  ['Based in', 'Las Piñas City, PH'],
+  ['Languages', 'English, Filipino'],
+  ['Status', 'Open to work'],
+]
 
 export default function About() {
-  const sectionRef = useRef(null)
-  const portraitRef = useRef(null)
+  const rootRef = useRef(null)
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const ctx = gsap.context(() => {
+      // Words light up one by one as the statement scrolls through the screen.
       gsap.fromTo(
-        portraitRef.current,
-        { yPercent: -4, scale: 1.04 },
+        '.statement-word',
+        { opacity: 0.18 },
         {
-          yPercent: 4,
-          scale: 1,
+          opacity: 1,
+          stagger: 0.1,
           ease: 'none',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          },
-        }
+          scrollTrigger: { trigger: '.about-statement', start: 'top 80%', end: 'bottom 45%', scrub: true },
+        },
       )
-    }, sectionRef)
+      // Portrait slowly zooms out while in view.
+      gsap.fromTo(
+        '.about-portrait img',
+        { scale: 1.18, yPercent: -4 },
+        { scale: 1, yPercent: 4, ease: 'none', scrollTrigger: { trigger: rootRef.current, start: 'top bottom', end: 'bottom top', scrub: true } },
+      )
+    }, rootRef)
     return () => ctx.revert()
   }, [])
 
   return (
-    <section id="about" ref={sectionRef} aria-label="About section">
-      <FadeIn className="sec-head">
-        <h2>About</h2>
-        <span className="idx mono">01 / 07</span>
-      </FadeIn>
-      <FadeIn className="about-grid">
-        <div className="portrait" style={{ overflow: 'hidden' }}>
-          <img ref={portraitRef} src="/images/profile-barong.png" alt="Matthew Fajardo, frontend developer" className="portrait-parallax" />
-        </div>
-        <div className="about-copy">
-          <p>
-            Detail-oriented and highly motivated Information Systems
-            graduate with hands-on internship experience building and
-            maintaining responsive websites and web applications. Proficient
-            in modern front-end and back-end frameworks, version control, and
-            agile collaboration.
-          </p>
-          <p>
-            I'm a quick learner with a strong foundation in problem-solving,
-            clean code practices, and UI/UX principles — eager to contribute
-            to a dynamic development team as a Junior Web Developer.
-          </p>
-          <div className="about-meta">
-            <div>Role<span>Junior Web Developer</span></div>
-            <div>Focus<span>Frontend &amp; Full-Stack Basics</span></div>
-            <div>Languages<span>English (fluent), Filipino (native)</span></div>
-            <div>Status<span>Open to Work</span></div>
+    <section id="about" className="section" ref={rootRef}>
+      <div className="wrap">
+        <SectionHead index="01" kicker="About me" title="Hello, I'm Matthew." />
+
+        <div className="about-grid">
+          <Reveal className="about-portrait-col">
+            <div className="about-portrait">
+              <img src="/images/profile-barong.png" alt="Matthew Fajardo in a barong" loading="lazy" />
+            </div>
+            <div className="about-sticker mono" aria-hidden="true">
+              <span>BS</span> Information Systems
+            </div>
+          </Reveal>
+
+          <div className="about-copy">
+            <p className="about-statement">
+              {statement.split(' ').map((word, i) => (
+                <span className="statement-word" key={i}>{word} </span>
+              ))}
+            </p>
+
+            <Reveal className="about-text">
+              <p>
+                I'm an Information Systems graduate with hands-on internship experience building and
+                maintaining live company websites, automating manual workflows with Google Apps Script,
+                and supporting teams across departments.
+              </p>
+              <p>
+                Outside work, I volunteer by building bilingual learning games for kids in our church's
+                Children's Worship Service (CWS). I'm a quick learner who cares about clean code, good UX,
+                and shipping work that people actually use.
+              </p>
+            </Reveal>
+
+            <Reveal className="about-facts" delay={0.1}>
+              {facts.map(([label, value]) => (
+                <div key={label}>
+                  <span className="mono">{label}</span>
+                  <strong>{value}</strong>
+                </div>
+              ))}
+            </Reveal>
           </div>
         </div>
-      </FadeIn>
+      </div>
     </section>
   )
 }

@@ -1,43 +1,40 @@
 import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import Icon from './Icons.jsx'
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState(() => {
-    if (typeof document !== 'undefined') {
-      return document.documentElement.getAttribute('data-theme') || 'dark'
-    }
-    return 'dark'
-  })
+  const [theme, setTheme] = useState(() => document.documentElement.getAttribute('data-theme') || 'dark')
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#131D38' : '#F2F6FC')
     try {
       localStorage.setItem('theme', theme)
     } catch (e) {}
   }, [theme])
 
-  const toggle = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
+  const next = theme === 'dark' ? 'light' : 'dark'
 
   return (
     <button
-      className="theme-toggle"
-      onClick={toggle}
-      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-      title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      type="button"
+      className="icon-btn theme-toggle"
+      onClick={() => setTheme(next)}
+      aria-label={`Switch to ${next} theme`}
+      title={`Switch to ${next} theme`}
     >
-      {theme === 'dark' ? (
-        // sun glyph — shown when dark is active, click to go light
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <circle cx="12" cy="12" r="4.4" />
-          <path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7" />
-        </svg>
-      ) : (
-        // coffee cup glyph — shown when light is active, click to go dark
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 9h13v5.2A4.8 4.8 0 0 1 12.2 19H8.8A4.8 4.8 0 0 1 4 14.2V9Z" />
-          <path d="M17 10.5h1.4a2.4 2.4 0 0 1 0 4.8H17" />
-          <path d="M7.3 5.2c-.5.5-.5.9 0 1.4M11 5.2c-.5.5-.5.9 0 1.4" />
-        </svg>
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={theme}
+          initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
+          animate={{ rotate: 0, opacity: 1, scale: 1 }}
+          exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
+          transition={{ duration: 0.25 }}
+          style={{ display: 'grid' }}
+        >
+          <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
+        </motion.span>
+      </AnimatePresence>
     </button>
   )
 }

@@ -1,31 +1,49 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Matthew Fajardo - Frontend Developer specializing in React, JavaScript, and modern web technologies. Portfolio showcasing projects, skills, and experience for OJT and internship opportunities.">
-  <meta name="keywords" content="frontend developer, react, javascript, web development, portfolio, Matthew Fajardo">
-  <meta author="Matthew Fajardo">
-  <title>Matthew Fajardo — Frontend Developer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/src/index.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matthew Fajardo — Web Developer</title>
+  <meta name="description" content="Matthew Fajardo is a web developer in the Philippines who designs and builds fast, accessible websites, web apps, and learning games with React, Node.js, and SQL." />
+  <meta name="keywords" content="web developer, web development, react, javascript, node.js, portfolio, Philippines, Matthew Fajardo" />
+  <meta name="author" content="Matthew Fajardo" />
+  <meta name="theme-color" content="#131D38" />
+  <link rel="icon" type="image/svg+xml" href="/mf-logo.svg" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Matthew Fajardo — Web Developer" />
+  <meta property="og:description" content="Websites, web apps, and learning games built from the interface to the API." />
+  <meta property="og:image" content="/images/profile-toga.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
   <script>
     (function () {
       try {
         var saved = localStorage.getItem('theme');
-        if (saved === 'light' || saved === 'dark') {
-          document.documentElement.setAttribute('data-theme', saved);
-        }
+        if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
       } catch (e) {}
     })();
   </script>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Gabrielle Matthew Fajardo",
+      "alternateName": "Matthew Fajardo",
+      "jobTitle": "Web Developer",
+      "address": { "@type": "PostalAddress", "addressLocality": "Las Piñas City", "addressCountry": "PH" },
+      "sameAs": ["https://github.com/For-matthew", "https://www.linkedin.com/in/matthew-fajardo/"]
+    }
+  </script>
 </head>
 <body>
-  <main id="root" role="main">
-    <div id="root"></div>
-  </main>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

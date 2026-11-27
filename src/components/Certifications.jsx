@@ -1,76 +1,66 @@
+import { useCallback, useState } from 'react'
 import { motion } from 'framer-motion'
-import FadeIn from './FadeIn.jsx'
-
-const certs = [
-  {
-    title: 'Responsive Web Design',
-    issuer: 'freeCodeCamp',
-    color: '#FF7A45',
-    image: '/images/certs/responsive-web-design.png',
-    href: 'https://www.freecodecamp.org/certification/gabriellematthewfajardo/responsive-web-design-v9',
-  },
-  {
-    title: 'JavaScript',
-    issuer: 'freeCodeCamp',
-    color: '#F2A93B',
-    image: '/images/certs/javascript.png',
-    href: 'https://www.freecodecamp.org/certification/gabriellematthewfajardo/javascript-v9',
-  },
-  {
-    title: 'Front End Development Libraries',
-    issuer: 'freeCodeCamp',
-    color: '#C1613D',
-    image: '/images/certs/front-end-development-libraries.png',
-    href: 'https://www.freecodecamp.org/certification/gabriellematthewfajardo/front-end-development-libraries-v9',
-  },
-  {
-    title: 'A2 English for Developers',
-    issuer: 'freeCodeCamp',
-    color: '#8FAE8B',
-    image: '/images/certs/a2-english-for-developers.png',
-    href: 'https://www.freecodecamp.org/certification/gabriellematthewfajardo/a2-english-for-developers',
-  },
-  {
-    title: 'B1 English for Developers',
-    issuer: 'freeCodeCamp',
-    color: '#8FAE8B',
-    image: '/images/certs/b1-english-for-developers.png',
-    href: 'https://www.freecodecamp.org/certification/gabriellematthewfajardo/b1-english-for-developers',
-  },
-]
+import SectionHead from './SectionHead.jsx'
+import Modal from './Modal.jsx'
+import Icon from './Icons.jsx'
+import { certifications } from '../data/content.js'
 
 export default function Certifications() {
-  return (
-    <section id="certifications">
-      <FadeIn className="sec-head">
-        <h2>Certifications</h2>
-        <span className="idx mono">06 / 07</span>
-      </FadeIn>
+  const [open, setOpen] = useState(null)
+  const close = useCallback(() => setOpen(null), [])
 
-      <div className="cert-grid">
-        {certs.map((c, i) => (
-<motion.a
-            key={c.title}
-            className="cert-card"
-            href={c.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`View ${c.title} certification`}
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            whileHover={{ y: -4 }}
-          >
-            <div className="cert-image-wrap">
-              <img src={c.image} alt={`${c.title} certificate`} className="cert-image" />
-              <div className="cert-image-overlay" style={{ background: `${c.color}22` }}></div>
-            </div>
-            <h3>{c.title}</h3>
-            <p className="cert-issuer mono">{c.issuer}</p>
-            <span className="cert-link mono">View credential ↗</span>
-          </motion.a>
-        ))}
+  return (
+    <section id="certifications" className="section">
+      <div className="wrap">
+        <SectionHead index="07" kicker="Credentials" title="Certifications.">
+          <p>Click any certificate to view it in full and verify it.</p>
+        </SectionHead>
+
+        <div className="certs-grid">
+          {certifications.map((cert, i) => (
+            <motion.button
+              type="button"
+              key={cert.title}
+              className={`cert-card ${cert.note ? 'is-wide' : ''}`}
+              onClick={() => setOpen(cert)}
+              data-cursor="View"
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.7, delay: (i % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <span className="cert-img">
+                <img src={cert.image} alt="" loading="lazy" />
+                <span className="cert-zoom" aria-hidden="true"><Icon name="eye" size={20} /></span>
+              </span>
+              <span className="cert-body">
+                <span className="cert-issuer mono">{cert.issuer}</span>
+                <span className="cert-title">{cert.title}</span>
+                {cert.note && <span className="cert-note">{cert.note}</span>}
+              </span>
+            </motion.button>
+          ))}
+        </div>
       </div>
+
+      <Modal open={Boolean(open)} onClose={close} label={open?.title || 'Certificate'} className="modal-cert">
+        {open && (
+          <div className="cert-view">
+            <img src={open.image} alt={`${open.title} certificate`} />
+            <div className="cert-view-info">
+              <div>
+                <p className="mono">{open.issuer}</p>
+                <h3>{open.title}</h3>
+              </div>
+              {open.href && (
+                <a className="btn btn-primary btn-sm" href={open.href} target="_blank" rel="noopener noreferrer">
+                  Verify credential <Icon name="arrowUpRight" size={16} />
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
     </section>
   )
 }
